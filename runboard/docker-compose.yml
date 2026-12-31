@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports: ["8787:8787"]
+    environment:
+      DATABASE_URL: postgres://runboard:runboard@db:5432/runboard
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a random string of at least 32 characters}
+      SEED_DEMO: "true"
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: runboard, POSTGRES_PASSWORD: runboard, POSTGRES_DB: runboard }
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "runboard"], interval: 3s, retries: 10 }
+volumes: { data: }
